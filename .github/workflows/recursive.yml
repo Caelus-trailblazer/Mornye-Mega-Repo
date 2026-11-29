@@ -1,0 +1,27 @@
+name: Recursive Mornye discovery
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Retrieve deep audit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download --name deep-audit --dir results
+      - name: Expand fork networks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 recursive_scan.py
+      - name: Inspect packages
+        run: python3 package_scan.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recursive-audit
+          path: results/
