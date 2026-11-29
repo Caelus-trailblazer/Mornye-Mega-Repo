@@ -1,0 +1,24 @@
+name: Deep Scan Mornye
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Discover repos
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scan.py --workers 6
+      - name: Deep scan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 deep_scan.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: deep-audit
+          path: results/
