@@ -1,0 +1,35 @@
+name: Build Mornye Mega Repo
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: mornye-build
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan repositories
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scan.py --workers 6
+      - name: Build registry
+        run: python3 build.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-report
+          path: |
+            results/
+            build-report.json
+            registry.json
+      - name: Publish registry
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add registry.json
+          git diff --cached --quiet || (git commit -m 'Update verified registry' && git push)
