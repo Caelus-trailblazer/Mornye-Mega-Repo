@@ -1,0 +1,21 @@
+name: Audit Mornye repositories
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read public GitHub registries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scan.py --workers 6
+      - name: Upload audit results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mornye-audit
+          path: results/
