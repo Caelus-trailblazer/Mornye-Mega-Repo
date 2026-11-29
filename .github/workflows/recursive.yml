@@ -1,6 +1,11 @@
-name: Recursive Mornye discovery
+name: Recursive Mornye discovery v5
 on:
   workflow_dispatch:
+    inputs:
+      resume_run:
+        description: Previous recursive run ID (blank starts from deep audit)
+        required: false
+        type: string
 permissions:
   contents: read
   actions: read
@@ -10,18 +15,29 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
-      - name: Retrieve deep audit
+      - name: Restore audit
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh run download --name deep-audit --dir results
-      - name: Expand fork networks
+          RESUME: ${{ inputs.resume_run }}
+        run: |
+          if [ -n "$RESUME" ]; then
+            gh run download "$RESUME" --name recursive-audit --dir results
+          else
+            gh run download --name deep-audit --dir results
+          fi
+      - name: Resume discovery
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 recursive_scan.py
-      - name: Inspect packages
-        run: python3 package_scan.py
+        run: python3 -u recursive_scan.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: recursive-audit
+          path: results/
+      - name: Inspect packages
+        run: python3 -u package_scan.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recursive-packages
           path: results/
