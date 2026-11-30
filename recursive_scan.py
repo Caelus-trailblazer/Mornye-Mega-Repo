@@ -13,31 +13,44 @@ pending=deque(dict.fromkeys(map(str,state.get('pending',[]))))
 done=set(map(str,state.get('expanded_ids',set(repos)-set(pending))))
 unavailable=set(map(str,state.get('unavailable',[])))
 errors=state.get('errors',[]); new=set(state.get('new',[]))
-lock=threading.Lock(); remaining=None; reserve=300
+lock=threading.Lock(); reserve=300
+remaining={}; resets={}
 original=scan.request
 
+def refresh():
+    status,data,_=original(scan.API+'/rate_limit',True)
+    if status!='ok': raise RuntimeError('rate_limit: '+status)
+    with lock:
+        for key,value in json.loads(data)['resources'].items():
+            remaining[key]=value['remaining']; resets[key]=value['reset']
+
 def guarded(url,api=False):
-    global remaining
-    if api and not url.endswith('/rate_limit'):
+    if not api or url.endswith('/rate_limit'): return original(url,api)
+    key='code_search' if '/search/code?' in url else ('search' if '/search/' in url else 'core')
+    while True:
         with lock:
-            if remaining is not None:
-                if remaining<=reserve: return 'budget_deferred',None,{}
-                remaining-=1
+            n=remaining.get(key,0); reset=resets.get(key,0)
+            if n>(reserve if key=='core' else 0):
+                remaining[key]=n-1; break
+        if key=='core': return 'budget_deferred',None,{}
+        delay=max(1,reset-time.time()+2)
+        if delay>120: return 'search_budget_deferred',None,{}
+        print('Waiting for',key,'quota',round(delay),'seconds',flush=True)
+        time.sleep(delay); refresh()
     status,data,headers=original(url,api)
-    if api:
-        with lock:
-            h={k.lower():v for k,v in headers.items()}
-            if 'x-ratelimit-remaining' in h:
-                n=int(h['x-ratelimit-remaining']); remaining=n if remaining is None else min(remaining,n)
-            if status in ('http_403','http_429'): remaining=0
+    with lock:
+        h={k.lower():v for k,v in headers.items()}
+        resource=h.get('x-ratelimit-resource',key)
+        if resource==key and 'x-ratelimit-remaining' in h:
+            remaining[key]=min(remaining[key],int(h['x-ratelimit-remaining']))
+        if resource==key and 'x-ratelimit-reset' in h: resets[key]=int(h['x-ratelimit-reset'])
+        if status in ('http_403','http_429'): remaining[key]=0
     return status,data,headers
 scan.request=guarded; deep_scan.request=guarded
 
 def budget():
-    global remaining
-    if remaining is None:
-        r,_=scan.api_json('/rate_limit'); remaining=r['resources']['core']['remaining']
-    return remaining
+    if 'core' not in remaining: refresh()
+    return remaining['core']
 
 def save():
     tmp=p.with_suffix('.tmp'); tmp.write_text(json.dumps(dict(state,repos=list(repos.values()),pending=list(pending),expanded_ids=sorted(done),expanded=len(done),unavailable=sorted(unavailable),errors=errors,new=sorted(new)))); tmp.replace(p)
@@ -47,7 +60,7 @@ def add(r,source):
     if k not in repos and not r.get('private'):
         repos[k]={'id':k,'name':r['full_name'],'branch':r.get('default_branch') or 'main','fork':r.get('fork'),'sources':[source]}; pending.append(k); new.add(k)
 
-print('Recursive v5.3; API remaining',budget(),flush=True)
+print('Recursive v5.3.1; Core API remaining',budget(),flush=True)
 if not state.get('broad_search_done'):
     ok=True
     for q in ['Mornye in:name,description,readme fork:true','SpotiFLAC in:name,description,readme fork:true','mornye-extension in:name fork:true','spotiflac-extension in:name fork:true']:
@@ -77,7 +90,7 @@ for q in queries:
     except Exception as e:
         errors.append([q,str(e)])
     state['v53_queries']=sorted(completed); save()
-    print('Targeted search',q,'total',len(repos),flush=True)
+    print('Targeted search',q,'total',len(repos),'core',budget(),'search',remaining.get('search'),flush=True)
     time.sleep(3)
 for _ in range(len(pending)):
     if budget()<=reserve: break
