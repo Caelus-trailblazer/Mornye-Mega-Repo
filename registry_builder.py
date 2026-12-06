@@ -63,6 +63,43 @@ def make_entry(row):
     return entry
 
 
+def experimental(original, rows):
+    # Conservative static eligibility, not a runtime or security certification.
+    def ver(s):
+        m = re.fullmatch(r'v?(\d+(?:\.\d+){0,3})', str(s))
+        return tuple((list(map(int,m[1].split('.'))) + [0]*4)[:4]) if m else ()
+    entries = {e['id']: dict(e) for e in original['extensions']}
+    archive, excluded, variants = [], [], []
+    signatures = set()
+    for r in sorted(rows, key=lambda r: (ver(r.get('version')),r.get('sha256','')), reverse=True):
+        try:
+            if r.get('status') not in {'standalone_candidate','review_functional_variant','review_older_version_or_fork'}:
+                raise ValueError('ambiguous similarity, duplicate or unreadable')
+            e = make_entry(r)
+            if not ver(e['version']): raise ValueError('ambiguous version')
+            if not all(Path(p).suffix.lower() in {'.js','.mjs','.cjs'} for p in r['code']):
+                raise ValueError('non-JavaScript payload')
+            if not set(e['tags']) & {'metadata_provider','download_provider','lyrics_provider'}:
+                raise ValueError('unknown provider type')
+            if r['signature'] in signatures: raise ValueError('duplicate signature')
+            signatures.add(r['signature'])
+            old = entries.get(e['id'])
+            if old:
+                if old.get('sha256') == e['sha256']: continue
+                variants.append({'entry':e,'status':r['status'],'comparisons':r.get('comparisons',[])})
+                # Never silently replace a stable provider with an unrelated fork.
+                archive.append(e); continue
+            entries[e['id']] = e
+        except (ValueError,KeyError,TypeError) as exc:
+            excluded.append({'id':r.get('id'),'sha256':r.get('sha256'),'reason':str(exc)})
+    result = dict(original, extensions=sorted(entries.values(),key=lambda e:e['id']))
+    dump('registry-experimental.json',result)
+    dump('experimental-variants.json',variants)
+    dump('experimental-archive.json',archive)
+    dump('experimental-excluded.json',excluded)
+    dump('experimental-summary.json',{'total':len(entries),'new':len(entries)-len(original['extensions']),'runtime_tested':False,'security_certified':False,'variants':len(variants),'excluded':len(excluded)})
+
+
 def main():
     O.mkdir(exist_ok=True)
     original = load('registry.json')
@@ -77,6 +114,7 @@ def main():
     entries = {x['id']: x for x in original['extensions']}
     if len(entries) != len(original['extensions']):
         raise ValueError('existing registry has duplicate IDs')
+    experimental(original, rows)
     approved = {}
     for a in approvals:
         sha = a['sha256']; ident = a['id']
