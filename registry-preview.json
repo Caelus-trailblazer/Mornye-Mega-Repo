@@ -1,0 +1,48 @@
+{
+  "extensions": [
+    {
+      "id": "musicbrainz",
+      "name": "musicbrainz",
+      "display_name": "MusicBrainz",
+      "version": "1.0.0",
+      "description": "Metadata provider berbasis MusicBrainz dan Cover Art Archive. Cari lagu dan album, lengkap dengan ISRC, tanggal rilis, dan sampul. Mendukung tautan musicbrainz.org.",
+      "download_url": "https://raw.githubusercontent.com/lupkimber-pixel/Mornye-Extension/bc7111381bbf6b0615f49509597bff75aa2cb56f/musicbrainz.sflx",
+      "sha256": "06986bc77ed79a2f8994f32d105fa30781d14edee2fb85324e2a686a2e578cb9",
+      "category": "integration",
+      "tags": [
+        "metadata_provider"
+      ],
+      "downloads": 0,
+      "min_app_version": "4.2.3"
+    },
+    {
+      "id": "hardstyle-com-provider",
+      "name": "hardstyle-com-provider",
+      "display_name": "Hardstyle.com (Extended & Albums)",
+      "version": "1.1.0",
+      "description": "Extrae álbumes completos y Extended Mixes desde Hardstyle.com",
+      "download_url": "https://raw.githubusercontent.com/luisdejesus1811/mornye-hardstyle/f7c619c6ec04bea2da61d22224bb40e464110b17/extensions/hardstyle-com.spotiflac-ext",
+      "sha256": "b8c2414076dc6c971500657601e26f6d2fafc49e57dd1015253f27623f05b699",
+      "category": "integration",
+      "tags": [
+        "metadata_provider"
+      ],
+      "downloads": 0
+    },
+    {
+      "id": "apple-music-metadata-plus",
+      "name": "apple-music-metadata-plus",
+      "display_name": "Apple Music Metadata Plus",
+      "version": "1.0.0",
+      "description": "Apple Music metadata provider with complete release metadata, editorial comment, explicit album naming, and full Apple song credits including every role.",
+      "download_url": "https://raw.githubusercontent.com/Darshan-Patgar/Mornye-Extension/877d5ecaf8fe65e9e3218f5648d29a45957836ca/extensions/apple-music-metadata-plus-1.0.0.sflx",
+      "sha256": "05fbbff5451a8e0ebc732dde1f51df3673262d237644d7911ceedd80c6d20898",
+      "category": "integration",
+      "tags": [
+        "metadata_provider"
+      ],
+      "downloads": 0,
+      "min_app_version": "4.2.3"
+    }
+  ]
+}
