@@ -1,0 +1,84 @@
+name: Registry Builder
+on:
+  workflow_dispatch:
+    inputs:
+      source_run:
+        description: 'Run ID containing functional-audit'
+        type: string
+        required: true
+      create_pr:
+        description: 'Open PR for approved registry changes'
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      source_run:
+        type: string
+        required: true
+      create_pr:
+        type: boolean
+        default: false
+permissions:
+  actions: read
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      changed: ${{ steps.build.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: functional-audit
+          path: functional-results
+          run-id: ${{ inputs.source_run }}
+          github-token: ${{ github.token }}
+      - name: Build registry proposal
+        id: build
+        run: python3 -u registry_builder.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: registry-proposal
+          path: registry-results/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30
+  pull-request:
+    needs: build
+    if: inputs.create_pr && needs.build.outputs.changed == 'true' && github.ref_name == github.event.repository.default_branch
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: registry-proposal
+          path: ${{ runner.temp }}/registry-proposal
+      - name: Open proposal PR (never merge)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          PROPOSAL: ${{ runner.temp }}/registry-proposal
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m json.tool "$PROPOSAL/registry.json" >/dev/null
+          cp "$PROPOSAL/registry.json" registry.json
+          cp "$PROPOSAL/registry-history.json" registry-history.json
+          if git diff --quiet -- registry.json; then exit 0; fi
+          branch="automation/registry-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          git switch -c "$branch"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- registry.json registry-history.json
+          git commit -m 'Prepare reviewed extension registry update'
+          git push origin "$branch"
+          gh pr create --base "$DEFAULT_BRANCH" --head "$branch" --title 'Mornye registry update' --body 'SHA-pinned approved packages. Review the registry diff before merging. No automatic merge.'

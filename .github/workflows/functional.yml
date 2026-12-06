@@ -1,0 +1,45 @@
+name: Functional Audit
+on:
+  workflow_dispatch:
+    inputs:
+      source_run:
+        description: 'Run ID containing recursive-packages'
+        type: string
+        required: true
+        default: '46351768942'
+  workflow_call:
+    inputs:
+      source_run:
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: recursive-packages
+          path: results
+          run-id: ${{ inputs.source_run }}
+          github-token: ${{ github.token }}
+      - name: Static functional comparison
+        run: |
+          test -s results/deep.jsonl
+          test -s results/package-audit.jsonl
+          python3 -u functional_audit.py
+          test -s functional-results/audit.json
+          test -s functional-results/summary.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: functional-audit
+          path: functional-results/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30

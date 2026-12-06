@@ -1,0 +1,93 @@
+name: Mornye Pipeline
+on:
+  workflow_dispatch:
+    inputs:
+      resume_run:
+        description: 'Checkpoint run ID (empty = latest available)'
+        type: string
+        required: false
+      create_pr:
+        description: 'Open PR for approved registry changes'
+        type: boolean
+        default: false
+  schedule:
+    - cron: '17 3 * * *'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mornye-pipeline
+  cancel-in-progress: false
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Restore newest available checkpoint
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESUME_RUN: ${{ inputs.resume_run }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p results
+          restore() {
+            local id="$1"
+            rm -rf results && mkdir results
+            gh run download "$id" --name recursive-audit --dir results && test -s results/recursive-discovery.json && test -s results/deep.jsonl
+          }
+          if [[ -n "$RESUME_RUN" ]]; then
+            [[ "$RESUME_RUN" =~ ^[0-9]+$ ]]
+            restore "$RESUME_RUN"
+            exit 0
+          fi
+          # Includes runs where discovery succeeded but a downstream job failed.
+          ids=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?name=recursive-audit&per_page=100" --jq '.artifacts[] | select(.expired == false) | [.created_at, .workflow_run.id, .workflow_run.head_branch] | @tsv' | sort -r)
+          while IFS=$'\t' read -r created id branch; do
+            [[ "$id" =~ ^[0-9]+$ && "$id" != "$GITHUB_RUN_ID" && "$branch" == "$DEFAULT_BRANCH" ]] || continue
+            if restore "$id"; then echo "Resumed $id"; exit 0; fi
+          done <<< "$ids"
+          echo 'No usable recursive checkpoint; trying initial deep audit.'
+          rm -rf results && mkdir results
+          gh run download --name deep-audit --dir results
+          test -s results/deep.jsonl
+      - name: Recursive discovery
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -u recursive_scan.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recursive-audit
+          path: results/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 90
+      - name: Package inventory
+        run: python3 -u package_scan.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: recursive-packages
+          path: results/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30
+  classify:
+    needs: discover
+    uses: ./.github/workflows/functional.yml
+    with:
+      source_run: ${{ github.run_id }}
+  register:
+    needs: classify
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: write
+    uses: ./.github/workflows/registry.yml
+    with:
+      source_run: ${{ github.run_id }}
+      create_pr: ${{ inputs.create_pr == true }}
