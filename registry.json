@@ -4,10 +4,10 @@
       "id": "amazon",
       "name": "amazon",
       "display_name": "Amazon Music",
-      "version": "2.3.21",
+      "version": "2.3.23",
       "description": "Amazon Music metadata and downloads with per-track Dolby Atmos tags when provided by Amazon, complete release metadata, original artwork, lossless audio, and AC-4.",
       "download_url": "https://raw.githubusercontent.com/mornyeapp/Mornye-Extension/main/extensions/amzn.sflx",
-      "sha256": "8cf44b0fbc737c25c9e342c70eb470710f9659f4c8e67e65763f27063f932c53",
+      "sha256": "3334e71c4f43a05a4078b95d061ec8f1de9b3452deba64064c30fa23236e1b99",
       "category": "download",
       "tags": [
         "amazon",
@@ -17,7 +17,7 @@
         "search"
       ],
       "downloads": 0,
-      "updated_at": "2026-11-28T00:00:00Z",
+      "updated_at": "2026-12-14T00:00:00Z",
       "min_app_version": "4.9.1"
     },
     {
@@ -293,6 +293,27 @@
       "min_app_version": "4.2.3"
     },
     {
+      "id": "mp3-copy",
+      "name": "mp3-copy",
+      "display_name": "MP3 Copy",
+      "version": "1.1.4",
+      "description": "Saves an MP3 copy of every song you download, with all tags and cover art. Your original files are never changed.",
+      "author": "Jaron-S",
+      "download_url": "https://raw.githubusercontent.com/Jaron-S/mornye-mp3-copy/main/extensions/mp3-copy.sflx",
+      "icon_url": "",
+      "category": "utility",
+      "tags": [
+        "mp3",
+        "convert",
+        "post-processing",
+        "ffmpeg"
+      ],
+      "downloads": 0,
+      "updated_at": "2026-12-18T20:40:15Z",
+      "min_app_version": "5.3.0",
+      "sha256": "87f5fe2faf0f5667572e4ad7e160ba9a4c13907c587d397f59f3d8b3ef267758"
+    },
+    {
       "id": "navidrome",
       "name": "navidrome",
       "display_name": "Navidrome",
@@ -336,10 +357,10 @@
       "id": "qobuz-web",
       "name": "qobuz-web",
       "display_name": "Qobuz",
-      "version": "1.2.29",
+      "version": "1.2.30",
       "description": "Qobuz metadata and download provider for Mornye with resilient album search and track recovery, complete release metadata, credits, multi-disc totals, and original artwork.",
       "download_url": "https://raw.githubusercontent.com/mornyeapp/Mornye-Extension/main/extensions/qobuz-web.sflx",
-      "sha256": "b09819cc83cac9373cb597246322ff52ae816214e64e303bc5491ac445b2dd38",
+      "sha256": "8323df02bb95edb4d1b9b52d359b8e97a3ac5bbf261d4eec14b100773c2606b6",
       "category": "download",
       "tags": [
         "qobuz",
@@ -349,7 +370,7 @@
         "search"
       ],
       "downloads": 0,
-      "updated_at": "2026-12-10T00:00:00Z",
+      "updated_at": "2026-12-12T00:00:00Z",
       "min_app_version": "5.3.0"
     },
     {
@@ -395,10 +416,10 @@
       "id": "spotify-web",
       "name": "spotify-web",
       "display_name": "Spotify Web",
-      "version": "1.10.6",
+      "version": "1.10.8",
       "description": "Spotify metadata provider for Mornye with complete native release, disc, catalog ID, credits, and artwork metadata plus guarded genre enrichment.",
       "download_url": "https://raw.githubusercontent.com/mornyeapp/Mornye-Extension/main/extensions/spotify-web.sflx",
-      "sha256": "8ed483f6c451a3af08303b833457de3fa72d8ec8aec1d80bb5f4594c2a303640",
+      "sha256": "97cf975e9ce50d855186941d2e9ea7509c68ce84a0f1f4559d7da5f7afcafebf",
       "category": "integration",
       "tags": [
         "spotify",
@@ -407,17 +428,17 @@
         "homefeed"
       ],
       "downloads": 0,
-      "updated_at": "2026-11-01T00:00:00Z",
+      "updated_at": "2026-12-17T00:00:00Z",
       "min_app_version": "4.3.0"
     },
     {
       "id": "tidal-web",
       "name": "tidal-web",
       "display_name": "Tidal",
-      "version": "1.2.19",
+      "version": "1.2.22",
       "description": "TIDAL metadata, search, and download provider for Mornye with complete release, credits, explicit, and disc metadata from TIDAL Web.",
       "download_url": "https://raw.githubusercontent.com/mornyeapp/Mornye-Extension/main/extensions/tidal-web.sflx",
-      "sha256": "97bf3bed28b1c8fb68d1951d50d5110ef27a67dc82d2b9264b223096c9e11fd1",
+      "sha256": "69a16b2a6db5a4b4e39447735b85aeb70b7a02b4aed0836125463fd02c916ea8",
       "category": "download",
       "tags": [
         "tidal",
@@ -427,7 +448,7 @@
         "search"
       ],
       "downloads": 0,
-      "updated_at": "2026-12-10T00:00:00Z",
+      "updated_at": "2026-12-17T00:00:00Z",
       "min_app_version": "4.9.0"
     },
     {
