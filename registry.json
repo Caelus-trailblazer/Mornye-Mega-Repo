@@ -101,6 +101,22 @@
       "min_app_version": "3.0.1"
     },
     {
+      "id": "catalog-search",
+      "name": "catalog-search",
+      "display_name": "Catalog Search (Deezer + iTunes)",
+      "version": "1.0.1",
+      "description": "Metadata provider that searches Deezer and iTunes together, returning real ISRC codes, release dates, disc/track numbers and high-resolution artwork.",
+      "download_url": "https://raw.githubusercontent.com/Akramx15/mornye-extensions/main/extensions/catalog-search.spotiflac-ext",
+      "sha256": "d7bde96079febe7bfc756038a4767726de66293c926403a627aad8ec8b58b305",
+      "category": "metadata",
+      "tags": [
+        "metadata_provider"
+      ],
+      "downloads": 0,
+      "updated_at": "2026-12-25T18:18:46Z",
+      "min_app_version": "5.0.0"
+    },
+    {
       "id": "deezer",
       "name": "deezer",
       "display_name": "Deezer",
@@ -118,7 +134,8 @@
       ],
       "downloads": 0,
       "updated_at": "2026-12-22T00:00:00Z",
-      "min_app_version": "5.6.0"
+      "min_app_version": "5.6.0",
+      "runtime": "javascript"
     },
     {
       "id": "genie-music",
@@ -242,6 +259,22 @@
       "min_app_version": "3.0.1"
     },
     {
+      "id": "monochrome-tidal",
+      "name": "monochrome-tidal",
+      "display_name": "Monochrome TIDAL",
+      "version": "0.2.0",
+      "description": "Community metadata and download adapter for a Monochrome TIDAL-compatible JSON service.",
+      "download_url": "https://raw.githubusercontent.com/OreoMuncher45/spotiflac-extensions/main/extensions/monochrome-tidal.sflx",
+      "sha256": "f593e284d75ce17144b068aed85bb1f04ac8dc17bc09a77448cb51f8cf3d87a5",
+      "category": "download",
+      "tags": [
+        "metadata",
+        "download",
+        "lossless"
+      ],
+      "min_app_version": "4.2.3"
+    },
+    {
       "id": "mp3-copy",
       "name": "mp3-copy",
       "display_name": "MP3 Copy",
@@ -330,6 +363,26 @@
       "description": "SoundCloud metadata and download provider. Search tracks, albums, playlists, artists. Downloads via direct SoundCloud streams.",
       "download_url": "https://raw.githubusercontent.com/mornyeapp/Mornye-Extension/main/extensions/soundcloud.sflx",
       "sha256": "b4e1b3743732d397eb75783ff9cc5db0da7b90c6e6d5dcd9ee475272a16c8cb2",
+      "category": "download",
+      "tags": [
+        "soundcloud",
+        "download",
+        "metadata",
+        "search"
+      ],
+      "downloads": 0,
+      "updated_at": "2026-11-27T00:00:00Z",
+      "min_app_version": "4.9.1"
+    },
+    {
+      "id": "soundcloudlite",
+      "name": "soundcloudlite",
+      "display_name": "SoundCloud (LiteP)",
+      "version": "1.2.0",
+      "description": "SoundCloud search and download for LiteP. Saves SoundCloud's AAC HLS streams as M4A without needing FFmpeg; artist pages work from search; playlists open as albums.",
+      "download_url": "https://raw.githubusercontent.com/naufalardh/LiteP-Extension/main/extensions/soundcloudlite.sflx",
+      "icon_url": "https://raw.githubusercontent.com/naufalardh/LiteP-Extension/main/icons/soundcloudlite.png",
+      "sha256": "06850a8330838e4d614f1b4c68024d2eb828a267d745bdc2088f7e0a449da16e",
       "category": "download",
       "tags": [
         "soundcloud",
